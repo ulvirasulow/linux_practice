@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: de-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: de_db
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - de-network
+    ports:
+      - "5433:5432"
+
+  adminer:
+    image: adminer:latest
+    container_name: de-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    networks:
+      - de-network
+    depends_on:
+      - postgres
+
+volumes:
+  pg_data:
+    name: pg_de_named_volume
+
+networks:
+  de-network:
+    name: de-custom-network
+    driver: bridge

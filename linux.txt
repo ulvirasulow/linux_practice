@@ -1,0 +1,72 @@
+A.
+1. /tmp/de_lab/logs və /tmp/de_lab/data/raw qovluqlarını bir əmrlə yarat:
+mkdir -p /tmp/de_lab/logs /tmp/de_lab/data/raw
+
+2. etl.sh yarat, yalnız owner icazə ver (chmod):
+touch /tmp/de_lab/etl.sh
+chmod 700 /tmp/de_lab/etl.sh
+
+3. Serverda hansı Python prosesləri işlədiyini göstər (PID ilə) --- :
+ps aux | grep python
+
+4. /tmp/de_lab/logs qovluğunu real vaxtda izlə (2 option):
+watch -n 1 ls -la /tmp/de_lab/logs/
+
+5. Disk istifadəsini human-readable formatda, yalnız /tmp üçün göstər:
+du -sh /tmp
+
+B.
+1. PostgreSQL konteyner qaldır: ad de-postgres, port 5433→5432 (yaml olmasin):
+docker run -d \
+  --name de-postgres \
+  -p 5433:5432 \
+  -e POSTGRES_PASSWORD=salam123 \
+  postgres:15
+
+2. Konteyner restart olsa da data itməsin:
+docker run -d \
+  --name de-postgres \
+  -p 5433:5432 \
+  -e POSTGRES_PASSWORD=salam123 \
+  -v pg_de_data:/var/lib/postgresql/data \
+  postgres:15
+
+3. Konteyner içindən psql ilə qoşul, sales cədvəli yarat:
+docker exec -it de-postgres psql -U postgres
+CREATE TABLE sales (
+    id        PRIMARY KEY,
+    product   VARCHAR(50),
+    amount    NUMERIC(10,2),
+    in_stock  BOOLEAN
+);
+
+4. Konteyner loglarını real vaxtda izlə (son 50 sətir):
+docker logs -f --tail 50 de-postgres
+
+5. Konteyner resurs istifadəsini göstər (CPU, memory) ----:
+docker stats de-postgres
+
+C.
+2. docker compose up -d ilə qaldır, statusu izlə:
+docker-compose up -d
+docker-compose ps
+
+3. Adminer UI-a qoşul:
+http://localhost:8080
+
+4. postgres servisini restart et:
+docker compose restart postgres
+
+5. Hansı portların aktiv olduğunu yoxla ---:
+ss -tlnp | grep -E '5433|8080'
+
+D.
+
+
+
+
+
+
+
+
+
